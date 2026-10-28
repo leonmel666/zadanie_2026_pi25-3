@@ -1,0 +1,38 @@
+@startuml
+left to right direction
+
+actor "Гость" as Guest
+actor "Курьер" as Courier
+actor "Администратор смены" as Admin
+actor "Платёжный сервис" as Pay <<система>>
+
+rectangle "Доставка бургеров" {
+  usecase "Собрать заказ из меню" as UC1
+  usecase "Добавить добавки" as UC2
+  usecase "Оформить и оплатить заказ" as UC3
+  usecase "Отследить статус заказа" as UC4
+
+  usecase "Просмотреть заказы, готовые к выдаче" as UC5
+  usecase "Забрать заказ на доставку" as UC6
+  usecase "Отметить вручение заказа" as UC7
+
+  usecase "Просмотреть заказы смены" as UC8
+  usecase "Разобрать задержанные заказы" as UC9
+
+  usecase "Записать статус заказа" as UC10
+}
+
+Guest --> UC1
+Guest --> UC3
+UC3 --> Pay
+UC3 ..> UC10 : <<include>>
+
+Courier --> UC5
+Courier --> UC7
+UC6 ..> UC10 : <<include>>
+
+Admin --> UC8
+
+' Не хватает пяти связей. Новых акторов и вариантов не добавляйте.
+
+@enduml
