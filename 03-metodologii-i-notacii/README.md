@@ -4,8 +4,8 @@
 
 ## Лекции
 
-- [Методологии и концепция BPM](lectures/Lecture_3.1.md)
-- [Стандарт BPMN 2.0](lectures/Lecture_3.2.md)
+- [Методология IDEF0](lectures/Lecture_3.1.html)
+- [Стандарт BPMN 2.0](lectures/Lecture_3.2.html)
 
 ## Задания
 
