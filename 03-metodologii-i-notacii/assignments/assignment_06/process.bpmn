@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_to_be" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:message id="Msg_pay" name="Запрос оплаты" />
+  <bpmn:message id="Msg_paid" name="Подтверждение оплаты" />
+  <bpmn:collaboration id="Collaboration_to_be" name="Исполнить заказ">
+    <bpmn:participant id="Participant_shop" name="Доставка бургеров" processRef="Process_to_be" />
+    <bpmn:participant id="Participant_pay" name="Платёжный сервис" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_to_be" name="Исполнить заказ" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_to_be">
+      <bpmn:lane id="Lane_guest" name="Гость">
+        <bpmn:flowNodeRef>Start_order</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_pay</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Catch_paid</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_kitchen" name="Кухня">
+        <bpmn:flowNodeRef>Task_accept</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_hour</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_refuse</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_split</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_cook</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Timer_cook</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_join</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_handoff</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_admin" name="Администратор смены">
+        <bpmn:flowNodeRef>Task_assign</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_notify</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_delay</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_courier" name="Курьер">
+        <bpmn:flowNodeRef>Task_deliver</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_done</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_order" name="Гость отправил заказ">
+      <bpmn:outgoing>Flow_start_pay</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_pay" name="Оплатить заказ">
+      <bpmn:incoming>Flow_start_pay</bpmn:incoming>
+      <bpmn:outgoing>Flow_pay_catch</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="Catch_paid" name="Оплата подтверждена">
+      <bpmn:incoming>Flow_pay_catch</bpmn:incoming>
+      <bpmn:outgoing>Flow_catch_accept</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_paid" messageRef="Msg_paid" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="Task_accept" name="Принять заказ">
+      <bpmn:incoming>Flow_catch_accept</bpmn:incoming>
+      <bpmn:outgoing>Flow_accept_gw</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_hour" name="Кухня принимает в этот час?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_accept_gw</bpmn:incoming>
+      <bpmn:outgoing>Flow_gw_yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_gw_no</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_refuse" name="Отказ: кухня не принимает">
+      <bpmn:incoming>Flow_gw_no</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:parallelGateway id="Gw_split" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_gw_yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_split_cook</bpmn:outgoing>
+      <bpmn:outgoing>Flow_split_assign</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:userTask id="Task_cook" name="Готовить бургер">
+      <bpmn:incoming>Flow_split_cook</bpmn:incoming>
+      <bpmn:outgoing>Flow_cook_join</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="Timer_cook" name="15 минут" attachedToRef="Task_cook" cancelActivity="false">
+      <bpmn:timerEventDefinition id="TimerDef_cook">
+        <bpmn:timeDuration>PT15M</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:userTask id="Task_assign" name="Назначить курьера">
+      <bpmn:incoming>Flow_split_assign</bpmn:incoming>
+      <bpmn:outgoing>Flow_assign_join</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:parallelGateway id="Gw_join" gatewayDirection="Converging">
+      <bpmn:incoming>Flow_cook_join</bpmn:incoming>
+      <bpmn:incoming>Flow_assign_join</bpmn:incoming>
+      <bpmn:outgoing>Flow_join_handoff</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:userTask id="Task_handoff" name="Передать заказ курьеру">
+      <bpmn:incoming>Flow_join_handoff</bpmn:incoming>
+      <bpmn:outgoing>Flow_handoff_deliver</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_notify" name="Уведомить администратора смены">
+      <bpmn:outgoing>Flow_notify_end</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_delay" name="Администратор уведомлён">
+      <bpmn:incoming>Flow_notify_end</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_deliver" name="Вручить заказ">
+      <bpmn:incoming>Flow_handoff_deliver</bpmn:incoming>
+      <bpmn:outgoing>Flow_deliver_end</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_done" name="Заказ вручён">
+      <bpmn:incoming>Flow_deliver_end</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DO_order" />
+    <bpmn:dataObject id="DO_status" />
+    <bpmn:dataObjectReference id="Data_order" name="Заказ" dataObjectRef="DO_order" />
+    <bpmn:dataObjectReference id="Data_status" name="Статус заказа" dataObjectRef="DO_status" />
+    <bpmn:sequenceFlow id="Flow_start_pay" sourceRef="Start_order" targetRef="Task_pay" />
+    <bpmn:sequenceFlow id="Flow_pay_catch" sourceRef="Task_pay" targetRef="Catch_paid" />
+    <bpmn:sequenceFlow id="Flow_catch_accept" sourceRef="Catch_paid" targetRef="Task_accept" />
+    <bpmn:sequenceFlow id="Flow_accept_gw" sourceRef="Task_accept" targetRef="Gw_hour" />
+    <bpmn:sequenceFlow id="Flow_gw_yes" name="да" sourceRef="Gw_hour" targetRef="Gw_split" />
+    <bpmn:sequenceFlow id="Flow_gw_no" name="нет" sourceRef="Gw_hour" targetRef="End_refuse" />
+    <bpmn:sequenceFlow id="Flow_split_cook" sourceRef="Gw_split" targetRef="Task_cook" />
+    <bpmn:sequenceFlow id="Flow_split_assign" sourceRef="Gw_split" targetRef="Task_assign" />
+    <bpmn:sequenceFlow id="Flow_cook_join" sourceRef="Task_cook" targetRef="Gw_join" />
+    <bpmn:sequenceFlow id="Flow_assign_join" sourceRef="Task_assign" targetRef="Gw_join" />
+    <bpmn:sequenceFlow id="Flow_join_handoff" sourceRef="Gw_join" targetRef="Task_handoff" />
+    <bpmn:sequenceFlow id="Flow_handoff_deliver" sourceRef="Task_handoff" targetRef="Task_deliver" />
+    <bpmn:sequenceFlow id="Flow_deliver_end" sourceRef="Task_deliver" targetRef="End_done" />
+    <bpmn:sequenceFlow id="Flow_notify_end" sourceRef="Task_notify" targetRef="End_delay" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_to_be">
+    <bpmndi:BPMNPlane id="Plane_to_be" bpmnElement="Collaboration_to_be">
+      <bpmndi:BPMNShape id="Participant_pay_di" bpmnElement="Participant_pay" isHorizontal="true">
+        <dc:Bounds x="400" y="30" width="280" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_shop_di" bpmnElement="Participant_shop" isHorizontal="true">
+        <dc:Bounds x="160" y="130" width="2000" height="820" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_guest_di" bpmnElement="Lane_guest" isHorizontal="true">
+        <dc:Bounds x="190" y="130" width="1970" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_kitchen_di" bpmnElement="Lane_kitchen" isHorizontal="true">
+        <dc:Bounds x="190" y="330" width="1970" height="240" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_admin_di" bpmnElement="Lane_admin" isHorizontal="true">
+        <dc:Bounds x="190" y="570" width="1970" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_courier_di" bpmnElement="Lane_courier" isHorizontal="true">
+        <dc:Bounds x="190" y="790" width="1970" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_order_di" bpmnElement="Start_order">
+        <dc:Bounds x="240" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="210" y="225" width="96" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_pay_di" bpmnElement="Task_pay">
+        <dc:Bounds x="330" y="160" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Data_order_di" bpmnElement="Data_order">
+        <dc:Bounds x="387" y="255" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="370" y="312" width="70" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_paid_di" bpmnElement="Catch_paid">
+        <dc:Bounds x="530" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="504" y="225" width="88" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_accept_di" bpmnElement="Task_accept">
+        <dc:Bounds x="660" y="380" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_hour_di" bpmnElement="Gw_hour" isMarkerVisible="true">
+        <dc:Bounds x="860" y="395" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="830" y="350" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_refuse_di" bpmnElement="End_refuse">
+        <dc:Bounds x="867" y="492" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="830" y="532" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_split_di" bpmnElement="Gw_split">
+        <dc:Bounds x="980" y="395" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_cook_di" bpmnElement="Task_cook">
+        <dc:Bounds x="1100" y="380" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timer_cook_di" bpmnElement="Timer_cook">
+        <dc:Bounds x="1162" y="442" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1152" y="482" width="56" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_join_di" bpmnElement="Gw_join">
+        <dc:Bounds x="1500" y="395" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_handoff_di" bpmnElement="Task_handoff">
+        <dc:Bounds x="1620" y="380" width="200" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_assign_di" bpmnElement="Task_assign">
+        <dc:Bounds x="740" y="610" width="170" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_notify_di" bpmnElement="Task_notify">
+        <dc:Bounds x="1080" y="610" width="240" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_delay_di" bpmnElement="End_delay">
+        <dc:Bounds x="1360" y="627" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1330" y="668" width="96" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_deliver_di" bpmnElement="Task_deliver">
+        <dc:Bounds x="1880" y="830" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Data_status_di" bpmnElement="Data_status">
+        <dc:Bounds x="1800" y="845" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1776" y="900" width="84" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_done_di" bpmnElement="End_done">
+        <dc:Bounds x="2080" y="852" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2056" y="894" width="84" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_start_pay_di" bpmnElement="Flow_start_pay">
+        <di:waypoint x="276" y="200" />
+        <di:waypoint x="330" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_pay_catch_di" bpmnElement="Flow_pay_catch">
+        <di:waypoint x="480" y="200" />
+        <di:waypoint x="530" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_catch_accept_di" bpmnElement="Flow_catch_accept">
+        <di:waypoint x="566" y="200" />
+        <di:waypoint x="620" y="200" />
+        <di:waypoint x="620" y="420" />
+        <di:waypoint x="660" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_accept_gw_di" bpmnElement="Flow_accept_gw">
+        <di:waypoint x="810" y="420" />
+        <di:waypoint x="860" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_gw_yes_di" bpmnElement="Flow_gw_yes">
+        <di:waypoint x="910" y="420" />
+        <di:waypoint x="980" y="420" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="938" y="402" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_gw_no_di" bpmnElement="Flow_gw_no">
+        <di:waypoint x="885" y="445" />
+        <di:waypoint x="885" y="492" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="888" y="466" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_split_cook_di" bpmnElement="Flow_split_cook">
+        <di:waypoint x="1030" y="420" />
+        <di:waypoint x="1100" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_split_assign_di" bpmnElement="Flow_split_assign">
+        <di:waypoint x="1005" y="445" />
+        <di:waypoint x="1005" y="645" />
+        <di:waypoint x="910" y="645" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_cook_join_di" bpmnElement="Flow_cook_join">
+        <di:waypoint x="1260" y="420" />
+        <di:waypoint x="1500" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_assign_join_di" bpmnElement="Flow_assign_join">
+        <di:waypoint x="825" y="680" />
+        <di:waypoint x="825" y="730" />
+        <di:waypoint x="1525" y="730" />
+        <di:waypoint x="1525" y="445" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_join_handoff_di" bpmnElement="Flow_join_handoff">
+        <di:waypoint x="1550" y="420" />
+        <di:waypoint x="1620" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_handoff_deliver_di" bpmnElement="Flow_handoff_deliver">
+        <di:waypoint x="1820" y="420" />
+        <di:waypoint x="1860" y="420" />
+        <di:waypoint x="1860" y="870" />
+        <di:waypoint x="1880" y="870" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_deliver_end_di" bpmnElement="Flow_deliver_end">
+        <di:waypoint x="2030" y="870" />
+        <di:waypoint x="2080" y="870" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_notify_end_di" bpmnElement="Flow_notify_end">
+        <di:waypoint x="1320" y="645" />
+        <di:waypoint x="1360" y="645" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
