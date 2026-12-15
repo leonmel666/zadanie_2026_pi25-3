@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Верификация и сценарное тестирование бизнес-процессов</title>
+  <style>
+    :root {
+      --bg: #efeae2;
+      --paper: #fbf8f3;
+      --ink: #221c18;
+      --muted: #5f564e;
+      --line: #ddd4c8;
+      --accent: #8d3b2a;
+      --accent-soft: #f3e4de;
+      --guard: #1d5f73;
+      --bureau: #2a6548;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(1200px 400px at 10% -10%, #f7f1e8 0%, transparent 50%),
+        var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+      font-size: 17px;
+      line-height: 1.55;
+    }
+
+    a { color: var(--accent); text-underline-offset: 0.18em; }
+    a:hover { color: #6d2c1f; }
+
+    .wrap { width: min(880px, calc(100% - 32px)); margin: 0 auto; }
+    header.hero { padding: 48px 0 28px; }
+
+    .kicker {
+      margin: 0 0 10px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-family: Palatino, "Palatino Linotype", "Times New Roman", serif;
+      font-size: clamp(34px, 5vw, 52px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .lead { margin: 0; max-width: 42em; color: var(--muted); font-size: 18px; }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: rgba(239, 234, 226, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin: 0;
+      padding: 12px 0;
+      list-style: none;
+    }
+
+    nav a { color: var(--ink); font-size: 14px; text-decoration: none; }
+    nav a:hover { color: var(--accent); }
+
+    main { padding: 12px 0 64px; }
+    section { margin-top: 42px; padding-top: 8px; }
+
+    h2 {
+      margin: 0 0 14px;
+      font-family: Palatino, "Palatino Linotype", "Times New Roman", serif;
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    h3 { margin: 28px 0 8px; font-size: 18px; }
+    p { margin: 0 0 12px; }
+
+    .note {
+      margin: 16px 0;
+      padding: 12px 16px;
+      background: var(--paper);
+      border-left: 3px solid var(--accent);
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .compare.three { grid-template-columns: 1fr 1fr 1fr; }
+
+    .compare article {
+      padding: 14px 16px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+    }
+
+    .compare h3 { margin: 0 0 8px; }
+    .compare p:last-child { margin-bottom: 0; }
+
+    ol.algo {
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: step;
+    }
+
+    ol.algo > li {
+      position: relative;
+      margin: 0;
+      padding: 14px 0 14px 52px;
+      border-top: 1px solid var(--line);
+      counter-increment: step;
+    }
+
+    ol.algo > li:last-child { border-bottom: 1px solid var(--line); }
+
+    ol.algo > li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 14px;
+      width: 32px;
+      color: var(--accent);
+      font-family: Palatino, "Palatino Linotype", serif;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    dl.defs { margin: 8px 0 0; }
+
+    dl.defs div {
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      gap: 16px;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    dl.defs div:last-child { border-bottom: 1px solid var(--line); }
+    dt { font-weight: 700; }
+    dd { margin: 0; }
+
+    table {
+      width: 100%;
+      margin: 12px 0 4px;
+      border-collapse: collapse;
+      background: var(--paper);
+      font-size: 15px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    figure {
+      margin: 16px 0;
+      padding: 16px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      overflow-x: auto;
+    }
+
+    figcaption {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    ul.clean { margin: 8px 0 0; padding-left: 1.2em; }
+    ul.clean li { margin: 4px 0; }
+
+    footer {
+      padding: 8px 0 48px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 720px) {
+      dl.defs div { grid-template-columns: 1fr; gap: 4px; }
+      .compare, .compare.three { grid-template-columns: 1fr; }
+      nav { position: static; }
+    }
+
+    @media print {
+      body { background: white; }
+      nav { display: none; }
+      .wrap { width: auto; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <p class="kicker">Раздел 4 · Лекция 4.3</p>
+      <h1>Верификация и сценарное тестирование бизнес-процессов</h1>
+      <p class="lead">Как проверить ход процесса до передачи в BPMS: провести жетон по схеме, найти логические ошибки и сопоставить результат каждого сценария с требованиями.</p>
+    </header>
+  </div>
+  <nav>
+    <div class="wrap">
+      <ul>
+        <li><a href="#place">Место</a></li>
+        <li><a href="#verify">Проверка</a></li>
+        <li><a href="#token">Жетон</a></li>
+        <li><a href="#walk">Проходимость</a></li>
+        <li><a href="#errors">Ошибки</a></li>
+        <li><a href="#scenarios">Сценарии</a></li>
+        <li><a href="#case">Тест-кейс</a></li>
+        <li><a href="#example">Пример</a></li>
+        <li><a href="#run">Исполнение</a></li>
+        <li><a href="#check">Итог</a></li>
+      </ul>
+    </div>
+  </nav>
+  <main class="wrap">
+    <section id="place">
+      <h2>Место лекции</h2>
+      <p>В разделе <a href="../../02-inzhiniring-i-reinzhiniring/README.md">инжиниринга</a> мы определяли, каким процесс должен стать. В лекции <a href="../../03-metodologii-i-notacii/lectures/Lecture_3.2.html">«Стандарт BPMN 2.0»</a> научились выражать этот ход на языке событий, действий и шлюзов. В лекции <a href="Lecture_4.1.html">«От рассказа к схеме процесса»</a> собирали маршрут по описанию, а в <a href="Lecture_4.2.html">«Отечественных BPMS-платформах»</a> добавляли к маршруту контекст, роли и формы. Остался вопрос: по тому ли пути пойдёт экземпляр, который мы поручаем движку?</p>
+      <p>Схему можно проверить, не запуская саму систему. Для этого нужны модель, описание правил и несколько конкретных случаев. Один случай проходит обычным путём, другой требует отказа, третий заставляет процесс ждать. Если ход нельзя объяснить по схеме, его не сможет однозначно восстановить и исполнитель.</p>
+      <p>Предмет лекции — проверка поведения аналитической модели. Мы не рассчитываем загрузку персонала, не имитируем поток заказов и не измеряем производительность сервера. Здесь единица проверки — один экземпляр процесса с известными условиями и ожидаемым результатом.</p>
+    </section>
+    <section id="verify">
+      <h2>Верификация и валидация</h2>
+      <p>Качество модели оценивают не по тому, насколько ровно стоят фигуры. Сначала выясняют, построена ли она по правилам языка; затем — правильно ли она описывает предметную область. В исследовании качества BPMN эти вопросы относят к синтаксической и семантической сторонам модели, а удобство её чтения — к прагматической стороне (<a href="#s1">[1]</a>).</p>
+      <div class="compare">
+        <article><h3>Верификация</h3><p>Проверяем саму модель: допустимы ли элементы и связи, согласованы ли развилки, может ли начатый экземпляр завершиться при предусмотренных условиях.</p></article>
+        <article><h3>Валидация</h3><p>Проверяем модель относительно предмета: реализует ли она согласованные правила, получает ли участник нужный результат, не потеряно ли исключение из требований.</p></article>
+      </div>
+      <p>В документации ELMA BPM эти задачи разделены практически: проверка модели предшествует отладке, при которой процесс исследуют с разными значениями контекстных переменных (<a href="#s2">[2]</a>). Отсутствие сообщения об ошибке в дизайнере ещё ничего не говорит о том, правильно ли выбран исполнитель или порог согласования.</p>
+      <dl class="defs">
+        <div><dt>Синтаксис</dt><dd>Из каких элементов и по каким правилам собрана схема. Например, поток управления не пересекает границу пула.</dd></div>
+        <div><dt>Логика маршрута</dt><dd>Как взаимодействуют элементы. Например, не ожидает ли шлюз ветку, которая в данном случае никогда не запустится.</dd></div>
+        <div><dt>Смысл</dt><dd>Соответствует ли результат маршрута требованиям. Например, вправе ли сотрудник передать заявку в закупку без согласования.</dd></div>
+      </dl>
+      <p>Это три рабочих вопроса, а не три независимые стадии стандарта. При обнаружении логической ошибки придётся вернуться к связям. При обнаружении смысловой — к правилам из требований. Иногда схема верна, а само требование неоднозначно: тогда исправлять стрелку рано, сначала нужно согласовать правило.</p>
+      <div class="note">Пример: обе ветки развилки приводят к допустимым концам. Редактор ошибок не показывает. Но по регламенту одна из веток должна быть доступна только руководителю. Формально связная схема может не пройти проверку по требованиям.</div>
+    </section>
+    <section id="token">
+      <h2>Жетон и экземпляр процесса</h2>
+      <p>Экземпляр — отдельный случай выполнения одной модели. У двух заявок одна схема, но разные суммы, исполнители и места остановки. Чтобы говорить о состоянии случая, используют понятие <em>жетона</em> (token): условной метки, которая показывает продвижение управления. В простом процессе с одним стартом запуск создаёт жетон, действие удерживает его до завершения, обычный конец поглощает пришедший жетон (<a href="#s3">[3]</a>, <a href="#s4">[4]</a>).</p>
+      <figure>
+        <svg viewBox="0 0 828 140" width="828" role="img" aria-labelledby="fig1t fig1d" font-family="Segoe UI, sans-serif">
+          <title id="fig1t">Положение жетона в последовательном процессе</title><desc id="fig1d">Жетон находится на потоке между проверкой и регистрацией заявки.</desc>
+          <defs><marker id="a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#221c18"/></marker></defs>
+          <path d="M55 58 H130" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a1)"/><path d="M310 58 H500" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a1)"/><path d="M680 58 H773" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a1)"/><circle cx="40" cy="58" r="15" fill="#fbf8f3" stroke="#221c18" stroke-width="1.5"/><rect x="130" y="34" width="180" height="48" rx="8" fill="#d5e6ef" stroke="#1d5f73" stroke-width="1.5"/><text x="220.0" y="63" text-anchor="middle" font-size="14" fill="#221c18"><tspan x="220.0" dy="0">Проверить заявку</tspan></text><rect x="500" y="34" width="180" height="48" rx="8" fill="#d5e6ef" stroke="#1d5f73" stroke-width="1.5"/><text x="590.0" y="55" text-anchor="middle" font-size="14" fill="#221c18"><tspan x="590.0" dy="0">Зарегистрировать</tspan><tspan x="590.0" dy="16">заявку</tspan></text><circle cx="788" cy="58" r="15" fill="#fbf8f3" stroke="#221c18" stroke-width="3"/><circle cx="405" cy="58" r="7" fill="#8d3b2a" stroke="#fbf8f3" stroke-width="1.5"/><text x="405" y="100" text-anchor="middle" font-size="13" fill="#8d3b2a"><tspan x="405" dy="0">Жетон</tspan></text><text x="40" y="115" text-anchor="middle" font-size="13" fill="#5f564e"><tspan x="40" dy="0">Начало</tspan></text><text x="788" y="115" text-anchor="middle" font-size="13" fill="#5f564e"><tspan x="788" dy="0">Конец</tspan></text>
+        </svg>
+        <figcaption>Рис. 1. Первый шаг завершён, второй ещё не начался. Положение жетона показано в момент перехода между действиями.</figcaption>
+      </figure>
+      <p>Жетон не равен документу. Заявка хранится в данных экземпляра, а жетон показывает, где продолжается работа. Один экземпляр может иметь несколько активных жетонов: документы уже проверены, бюджет ещё проверяется. Это по-прежнему одна заявка, а не две.</p>
+      <p>Жетоны движутся по потокам управления внутри процесса. Между пулами участники обмениваются сообщениями: отправка одного сообщения не переносит жетон в чужой процесс. Ассоциация данных тоже не задаёт маршрута управления. Это различие уже использовалось при построении модели TO-BE.</p>
+      <p>Если одна ветка дошла до обычного конца, а другая ещё активна, экземпляр не завершён. Завершение рассматривают в пределах соответствующей области процесса; специальные конечные события, например terminate, действуют по своим правилам. Дальше мы используем обычные конечные события.</p>
+    </section>
+    <section id="walk">
+      <h2>Проверка проходимости схемы</h2>
+      <p>В учебном курсе StormBPMN проверку маршрута предлагают выполнять как настольную игру — Token Game (<a href="#s3">[3]</a>). Игровое поле — BPMN-диаграмма. Вместо фишек можно ставить точки на распечатке или записывать позиции жетонов в таблице. Начинают с простого случая и меняют одно условие за другим.</p>
+      <table><thead><tr><th>Элемент</th><th>Что происходит с жетоном</th><th>Что проверять</th></tr></thead><tbody>
+      <tr><td>Действие</td><td>В линейном фрагменте продолжает путь после выполнения</td><td>Известно ли, когда действие завершено</td></tr>
+      <tr><td>Исключающий шлюз (×)</td><td>Расхождение выбирает одну ветку; слияние пропускает каждый прибывший жетон отдельно</td><td>Условия, поток по умолчанию, отсутствие неоднозначного выбора</td></tr>
+      <tr><td>Параллельный шлюз (+)</td><td>Расхождение открывает все выходы; слияние ждёт жетон с каждого входа</td><td>Все ли необходимые ветки могут прийти к слиянию</td></tr>
+      <tr><td>Ожидающее событие</td><td>Продвижение возможно после наступления события</td><td>Есть ли источник сообщения или условие таймера</td></tr>
+      <tr><td>Обычное конечное событие</td><td>Пришедший жетон поглощается</td><td>Не остались ли другие активные ветки</td></tr>
+      </tbody></table>
+      <figure>
+        <svg viewBox="0 0 828 224" width="828" role="img" aria-labelledby="fig2t fig2d" font-family="Segoe UI, sans-serif">
+          <title id="fig2t">Параллельное расхождение и слияние</title><desc id="fig2d">Одна ветка закончилась, другая ещё выполняется. Сходящийся шлюз ждёт.</desc>
+          <defs><marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#221c18"/></marker></defs>
+          <path d="M15 108 H92" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a2)"/><path d="M115 85 V47 H245" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a2)"/><path d="M115 131 V169 H245" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a2)"/><path d="M445 47 H677 V85" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a2)"/><path d="M445 169 H677 V131" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a2)"/><path d="M700 108 H812" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a2)"/><path d="M115 85 L138 108 L115 131 L92 108 Z" fill="#f7edda" stroke="#221c18" stroke-width="1.5"/><text x="115" y="115" text-anchor="middle" font-size="23" fill="#221c18"><tspan x="115" dy="0">+</tspan></text><path d="M677 85 L700 108 L677 131 L654 108 Z" fill="#f7edda" stroke="#221c18" stroke-width="1.5"/><text x="677" y="115" text-anchor="middle" font-size="23" fill="#221c18"><tspan x="677" dy="0">+</tspan></text><rect x="245" y="23" width="200" height="48" rx="8" fill="#d7ebdf" stroke="#2a6548" stroke-width="1.5"/><text x="345.0" y="52" text-anchor="middle" font-size="14" fill="#221c18"><tspan x="345.0" dy="0">Проверить документы</tspan></text><rect x="245" y="145" width="200" height="48" rx="8" fill="#d5e6ef" stroke="#1d5f73" stroke-width="1.5"/><text x="345.0" y="174" text-anchor="middle" font-size="14" fill="#221c18"><tspan x="345.0" dy="0">Проверить бюджет</tspan></text><circle cx="677" cy="68" r="7" fill="#8d3b2a" stroke="#fbf8f3" stroke-width="1.5"/><circle cx="345" cy="169" r="7" fill="#8d3b2a" stroke="#fbf8f3" stroke-width="1.5"/><text x="350" y="82" text-anchor="middle" font-size="12" fill="#2a6548"><tspan x="350" dy="0">Выполнено</tspan></text><text x="350" y="207" text-anchor="middle" font-size="12" fill="#1d5f73"><tspan x="350" dy="0">Выполняется</tspan></text><text x="677" y="207" text-anchor="middle" font-size="12" fill="#5f564e"><tspan x="677" dy="0">Ожидание второго жетона</tspan></text>
+        </svg>
+        <figcaption>Рис. 2. Сходящийся шлюз «и» ещё не выпустил жетон: проверка бюджета не завершилась. Порядок окончания двух работ не меняет условие синхронизации.</figcaption>
+      </figure>
+      <h3>Как провести один случай</h3>
+      <ol class="algo">
+        <li><strong>Задать вход.</strong> Выбрать старт и записать значения данных. Если есть сообщение, указать, будет ли оно получено; если есть срок, указать момент его наступления.</li>
+        <li><strong>Вести жетон.</strong> Отмечать законченные действия, а при развилке применять её правило. Не выбирать произвольный путь, если выбор уже определяется данными.</li>
+        <li><strong>Учитывать ожидание.</strong> При параллельной работе вести список всех активных позиций. Если один путь остановился у шлюза, проверить, что должен сделать второй.</li>
+        <li><strong>Зафиксировать исход.</strong> Записать, какие действия выполнены, какие события наступили и какие жетоны остались. Сравнить с ожидаемым результатом.</li>
+      </ol>
+      <p>Если модель не задаёт условия перехода, сценарий не должен выдумывать их. Записывают «условие не определено» и возвращаются к описанию. Если время ожидания по условию сценария ещё не истекло, остановка сама по себе не означает дефект: модель может совершенно правильно ожидать сообщение.</p>
+    </section>
+    <section id="errors">
+      <h2>Типовые ошибки моделирования</h2>
+      <p>Проверка качества в StormBPMN выделяет, в частности, блокировку на параллельном слиянии и недостижимость элементов (<a href="#s5">[5]</a>). Такие дефекты полезно сначала научиться видеть вручную: редактор укажет на элемент, но исправление зависит от смысла веток.</p>
+      <figure>
+        <svg viewBox="0 0 828 232" width="828" role="img" aria-labelledby="fig3t fig3d" font-family="Segoe UI, sans-serif">
+          <title id="fig3t">Логическая блокировка</title><desc id="fig3d">Исключающее расхождение запускает одну ветку. Параллельное слияние ждёт обе.</desc>
+          <defs><marker id="a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#221c18"/></marker></defs>
+          <path d="M15 108 H92" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a3)"/><path d="M115 85 V47 H245" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a3)"/><path d="M115 131 V169 H245" fill="none" stroke="#5f564e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a3)"/><path d="M445 47 H677 V85" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a3)"/><path d="M445 169 H677 V131" fill="none" stroke="#5f564e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a3)"/><path d="M700 108 H812" fill="none" stroke="#5f564e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a3)"/><path d="M115 85 L138 108 L115 131 L92 108 Z" fill="#f7edda" stroke="#221c18" stroke-width="1.5"/><text x="115" y="115" text-anchor="middle" font-size="23" fill="#221c18"><tspan x="115" dy="0">×</tspan></text><path d="M677 85 L700 108 L677 131 L654 108 Z" fill="#f7edda" stroke="#221c18" stroke-width="1.5"/><text x="677" y="115" text-anchor="middle" font-size="23" fill="#221c18"><tspan x="677" dy="0">+</tspan></text><rect x="245" y="23" width="200" height="48" rx="8" fill="#d7ebdf" stroke="#2a6548" stroke-width="1.5"/><text x="345.0" y="52" text-anchor="middle" font-size="14" fill="#221c18"><tspan x="345.0" dy="0">Проверить вручную</tspan></text><rect x="245" y="145" width="200" height="48" rx="8" fill="#efeae2" stroke="#5f564e" stroke-width="1.5"/><text x="345.0" y="174" text-anchor="middle" font-size="14" fill="#221c18"><tspan x="345.0" dy="0">Проверить автоматически</tspan></text><circle cx="677" cy="68" r="7" fill="#8d3b2a" stroke="#fbf8f3" stroke-width="1.5"/><text x="175" y="35" text-anchor="middle" font-size="12" fill="#5f564e"><tspan x="175" dy="0">Да</tspan></text><text x="175" y="157" text-anchor="middle" font-size="12" fill="#5f564e"><tspan x="175" dy="0">Нет</tspan></text><text x="677" y="207" text-anchor="middle" font-size="13" fill="#8d3b2a"><tspan x="677" dy="0">Блокировка: второй жетон не появится</tspan></text>
+        </svg>
+        <figcaption>Рис. 3. Несовместимые шлюзы. Пунктиром условно выделены неактивные потоки управления (на самой BPMN-схеме они сплошные). Если ветки взаимоисключающие, для их слияния в данном фрагменте нужен исключающий шлюз, а не параллельный.</figcaption>
+      </figure>
+      <table><thead><tr><th>Дефект</th><th>Признак при проверке</th><th>Что уточнить в модели</th></tr></thead><tbody>
+      <tr><td>Блокировка</td><td>Слияние ждёт недостающий жетон, который не может появиться</td><td>Совместимость шлюзов и маршрутов</td></tr>
+      <tr><td>Недостижимое действие</td><td>Ни один допустимый ход не приводит к действию</td><td>Связи от старта, условия переходов</td></tr>
+      <tr><td>Цикл без выхода</td><td>При заданных условиях жетон возвращается в тот же фрагмент без возможности выхода</td><td>Правило выхода и изменение данных</td></tr>
+      <tr><td>Нарушение синхронизации</td><td>Следующая работа начинается преждевременно либо запускается повторно</td><td>Нужно ли ждать завершения всех веток</td></tr>
+      <tr><td>Ошибка условия</td><td>Выбран не тот маршрут, хотя процесс способен завершиться</td><td>Порог, знак сравнения, источник данных</td></tr>
+      </tbody></table>
+      <p>Наличие цикла не является ошибкой. Возврат заявки на доработку — законный маршрут, если после исправления она может пройти проверку. Но сценарий, в котором условие постоянно остаётся ложным и ничто не позволяет его изменить, обнаруживает незавершающийся ход. Различие между этими случаями устанавливают не по форме стрелки, а по изменению состояния.</p>
+      <p>Так же различают ожидание и блокировку. Шлюз на рисунке 2 ждёт работу, которая выполняется. Шлюз на рисунке 3 ждёт работу, которой нет. В первом случае процесс ещё идёт, во втором — при данном выборе он уже не может продолжиться.</p>
+    </section>
+    <section id="scenarios">
+      <h2>Сценарное тестирование</h2>
+      <p>В лекции <a href="../../02-inzhiniring-i-reinzhiniring/lectures/Lecture_2.2.html">«Варианты использования»</a> мы различали основной и альтернативный ход. При тестировании это различие превращается в набор проверок. Входные данные и события задаются заранее; затем проверяется, достигает ли модель предусмотренного исхода. Нет смысла десять раз проходить одну и ту же ветку, если ни одно правило не меняется.</p>
+      <div class="compare three">
+        <article><h3>Основной</h3><p>Условия штатные, участники выполняют необходимые действия, цель достигается обычным путём.</p></article>
+        <article><h3>Альтернативный</h3><p>Законный другой исход: например, заявка отклонена по результату согласования.</p></article>
+        <article><h3>Исключительный</h3><p>Событие нарушает обычный ход: задержка, отказ сервиса, отсутствие сообщения.</p></article>
+      </div>
+      <p>Альтернативный исход не означает провал теста. Если заявка должна быть отклонена и схема её отклоняет, проверка успешна. Ошибка возникает там, где поведение расходится с правилом, а не там, где результат неприятен участнику.</p>
+      <h3>Граничные значения</h3>
+      <p>Тест-дизайн группирует входные данные, которые должны обрабатываться одинаково, и уделяет особое внимание точкам смены правила (<a href="#s6">[6]</a>, <a href="#s7">[7]</a>). Для целых рублей правило «до 50 000 включительно — без согласования» стоит проверить на 49 999, 50 000 и 50 001 рубле. Первые два значения должны открыть одну ветку, третье — другую. Проверка только 10 000 и 100 000 не различит условия «меньше» и «меньше или равно».</p>
+      <h3>События и время</h3>
+      <p>Для таймера проверяют сценарии до срока и после него. В непрерывающем граничном событии основная задача остаётся активной, а обработчик события получает собственный жетон. В прерывающем событии работа отменяется и управление переходит на обработчик (<a href="#s8">[8]</a>). Поэтому мало установить факт напоминания: надо проверить, что согласование по-прежнему возможно.</p>
+      <figure>
+        <svg viewBox="0 0 828 240" width="828" role="img" aria-labelledby="fig4t fig4d" font-family="Segoe UI, sans-serif">
+          <title id="fig4t">Непрерывающий граничный таймер</title><desc id="fig4d">При срабатывании таймера создаётся отдельный жетон напоминания. Согласование не прекращается.</desc>
+          <defs><marker id="a4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#221c18"/></marker></defs>
+          <path d="M55 65 H165" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a4)"/><path d="M395 65 H758" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a4)"/><path d="M355 103 V168 H457" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a4)"/><path d="M677 168 H758" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a4)"/><circle cx="40" cy="65" r="15" fill="#fbf8f3" stroke="#221c18" stroke-width="1.5"/><rect x="165" y="41" width="230" height="48" rx="8" fill="#d5e6ef" stroke="#1d5f73" stroke-width="1.5"/><text x="280.0" y="70" text-anchor="middle" font-size="14" fill="#221c18"><tspan x="280.0" dy="0">Согласовать заявку</tspan></text><g stroke="#221c18" fill="#fbf8f3" stroke-width="1.3"><circle cx="355" cy="89" r="14" stroke-dasharray="3 2"/><circle cx="355" cy="89" r="11" stroke-dasharray="3 2"/><circle cx="355" cy="89" r="7"/><path d="M355 84 V89 l4 2" fill="none"/></g><circle cx="273" cy="65" r="7" fill="#8d3b2a" stroke="#fbf8f3" stroke-width="1.5"/><rect x="457" y="144" width="220" height="48" rx="8" fill="#f6ddd4" stroke="#8d3b2a" stroke-width="1.5"/><text x="567.0" y="173" text-anchor="middle" font-size="14" fill="#221c18"><tspan x="567.0" dy="0">Отправить напоминание</tspan></text><circle cx="425" cy="168" r="7" fill="#8d3b2a" stroke="#fbf8f3" stroke-width="1.5"/><circle cx="773" cy="65" r="15" fill="#fbf8f3" stroke="#221c18" stroke-width="3"/><circle cx="773" cy="168" r="15" fill="#fbf8f3" stroke="#221c18" stroke-width="3"/><text x="394" y="124" text-anchor="middle" font-size="12" fill="#5f564e"><tspan x="394" dy="0">2 часа</tspan></text><text x="655" y="40" text-anchor="middle" font-size="13" fill="#1d5f73"><tspan x="655" dy="0">Основной путь</tspan></text><text x="650" y="211" text-anchor="middle" font-size="13" fill="#8d3b2a"><tspan x="650" dy="0">Ветка напоминания</tspan></text>
+        </svg>
+        <figcaption>Рис. 4. Однократный непрерывающий таймер создаёт дополнительную ветку, не отменяя задачу согласования. Обычное конечное событие ветки напоминания не прекращает весь экземпляр.</figcaption>
+      </figure>
+      <p>Если задача завершается точно в момент срабатывания таймера, аналитик должен отдельно оговорить требуемое поведение и впоследствии проверить его в движке. В ручной игре проще использовать значения по разные стороны срока. Такая проверка не заменяет измерения реального времени.</p>
+    </section>
+    <section id="case">
+      <h2>Тестовый сценарий и тест-кейс</h2>
+      <p>Сценарий называет ситуацию, тест-кейс делает проверку воспроизводимой. В практике тестирования в него включают идентификатор, начальные условия, данные, шаги и ожидаемые результаты; связь с требованиями позволяет понять назначение проверки (<a href="#s9">[9]</a>). Для аналитической модели достаточно короткой записи в Markdown, если по ней другой человек может повторить маршрут.</p>
+      <dl class="defs">
+        <div><dt>Идентификатор</dt><dd>TC-01. Ссылка на конкретную проверку, а не на всю модель.</dd></div>
+        <div><dt>Требование</dt><dd>Правило или критерий успеха, из которого следует ожидаемый исход.</dd></div>
+        <div><dt>Предусловия и данные</dt><dd>Состояние до начала случая, значения переменных, действия участников и события.</dd></div>
+        <div><dt>Шаги и маршрут</dt><dd>Какие задачи, шлюзы и события должны рассматриваться в данном случае.</dd></div>
+        <div><dt>Ожидаемый результат</dt><dd>Что должно произойти по требованиям. Записывается до просмотра маршрута.</dd></div>
+        <div><dt>Результат по модели</dt><dd>Что получилось при проведении жетона. Это не результат реального запуска BPMS.</dd></div>
+        <div><dt>Вердикт</dt><dd>Пройден, не пройден или не определён, если данных и правил недостаточно.</dd></div>
+      </dl>
+      <p>Ожидание и результат по схеме не следует смешивать. Если переписать в графу ожидания тот маршрут, который нарисован, проверка всегда будет успешной и перестанет обнаруживать ошибки. В качестве источника ожидания используют согласованное требование, а не проверяемую диаграмму.</p>
+      <p>Проверки относятся к версии модели. После изменения условия шлюза нельзя переносить старый вердикт автоматически. История Git, которую мы ведём с начала курса, позволяет связать исправление с результатом повторной проверки.</p>
+    </section>
+    <section id="example">
+      <h2>Пример: согласование заявки</h2>
+      <p>Разберём учебный пример, не связанный с доставкой. Он построен на тех же приёмах, что и пример согласования входящих счетов в руководстве Camunda (<a href="#s10">[10]</a>), но правила закупки и числовые значения заданы специально для этой лекции.</p>
+      <p>На входе — зарегистрированная в ходе процесса заявка на положительную сумму в целых рублях. На выходе — передача в закупку или сообщение об отказе. Срок начинает отсчитываться с момента открытия задачи согласования.</p>
+      <dl class="defs">
+        <div><dt>R-1 · Сумма</dt><dd>До 50 000 рублей включительно заявка идёт прямо в закупку; свыше 50 000 требуется согласование.</dd></div>
+        <div><dt>R-2 · Решение</dt><dd>Согласованная заявка передаётся в закупку. При отказе инициатор получает сообщение, закупка не начинается.</dd></div>
+        <div><dt>R-3 · Срок</dt><dd>Если согласование не завершено через два часа, отправляется одно напоминание; сама задача согласования продолжается.</dd></div>
+      </dl>
+      <figure>
+        <svg viewBox="0 0 828 350" width="828" role="img" aria-labelledby="fig5t fig5d" font-family="Segoe UI, sans-serif">
+          <title id="fig5t">Учебная модель согласования заявки</title><desc id="fig5d">Заявки до порога должны идти прямо в закупку. В изображённой модели условие меньше порога, поэтому ровно порог идёт на согласование. После согласования следует решение, при таймере напоминание.</desc>
+          <defs><marker id="a5" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#221c18"/></marker></defs>
+          <circle cx="26" cy="65" r="15" fill="#fbf8f3" stroke="#221c18" stroke-width="1.5"/><path d="M41 65 H72" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a5)"/><rect x="72" y="41" width="145" height="48" rx="8" fill="#d5e6ef" stroke="#1d5f73" stroke-width="1.5"/><text x="144.5" y="62" text-anchor="middle" font-size="14" fill="#221c18"><tspan x="144.5" dy="0">Зарегистрировать</tspan><tspan x="144.5" dy="16">заявку</tspan></text><path d="M217 65 H252" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a5)"/><path d="M275 42 L298 65 L275 88 L252 65 Z" fill="#f7edda" stroke="#221c18" stroke-width="1.5"/><text x="275" y="72" text-anchor="middle" font-size="23" fill="#221c18"><tspan x="275" dy="0">×</tspan></text><path d="M275 42 V24 H633 V42" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a5)"/><text x="440" y="17" text-anchor="middle" font-size="12" fill="#8d3b2a"><tspan x="440" dy="0">Сумма &lt; 50 000</tspan></text><path d="M275 88 V144 H332" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a5)"/><text x="301" y="133" text-anchor="middle" font-size="12" fill="#5f564e"><tspan x="301" dy="0">Иначе</tspan></text><path d="M268 101 L282 94" stroke="#221c18" stroke-width="1.5"/><rect x="332" y="120" width="158" height="48" rx="8" fill="#d5e6ef" stroke="#1d5f73" stroke-width="1.5"/><text x="411.0" y="141" text-anchor="middle" font-size="14" fill="#221c18"><tspan x="411.0" dy="0">Согласовать</tspan><tspan x="411.0" dy="16">заявку</tspan></text><g stroke="#221c18" fill="#fbf8f3" stroke-width="1.3"><circle cx="450" cy="168" r="14" stroke-dasharray="3 2"/><circle cx="450" cy="168" r="11" stroke-dasharray="3 2"/><circle cx="450" cy="168" r="7"/><path d="M450 163 V168 l4 2" fill="none"/></g><text x="477" y="198" text-anchor="middle" font-size="12" fill="#5f564e"><tspan x="477" dy="0">2 ч</tspan></text><path d="M450 182 V294 H510" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a5)"/><rect x="510" y="270" width="190" height="48" rx="8" fill="#f6ddd4" stroke="#8d3b2a" stroke-width="1.5"/><text x="605.0" y="291" text-anchor="middle" font-size="14" fill="#221c18"><tspan x="605.0" dy="0">Отправить</tspan><tspan x="605.0" dy="16">напоминание</tspan></text><path d="M700 294 H768" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a5)"/><circle cx="783" cy="294" r="15" fill="#fbf8f3" stroke="#221c18" stroke-width="3"/><text x="775" y="327" text-anchor="middle" font-size="11" fill="#5f564e"><tspan x="775" dy="0">Уведомлено</tspan></text><path d="M490 144 H525" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a5)"/><path d="M548 121 L571 144 L548 167 L525 144 Z" fill="#f7edda" stroke="#221c18" stroke-width="1.5"/><text x="548" y="151" text-anchor="middle" font-size="23" fill="#221c18"><tspan x="548" dy="0">×</tspan></text><path d="M548 121 V65 H610" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a5)"/><text x="570" y="108" text-anchor="middle" font-size="12" fill="#5f564e"><tspan x="570" dy="0">Да</tspan></text><path d="M633 42 L656 65 L633 88 L610 65 Z" fill="#f7edda" stroke="#221c18" stroke-width="1.5"/><text x="633" y="72" text-anchor="middle" font-size="23" fill="#221c18"><tspan x="633" dy="0">×</tspan></text><path d="M656 65 H677" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a5)"/><rect x="677" y="41" width="109" height="48" rx="8" fill="#d7ebdf" stroke="#2a6548" stroke-width="1.5"/><text x="731.5" y="62" text-anchor="middle" font-size="14" fill="#221c18"><tspan x="731.5" dy="0">Передать</tspan><tspan x="731.5" dy="16">в закупку</tspan></text><path d="M786 65 H797" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a5)"/><circle cx="812" cy="65" r="15" fill="#fbf8f3" stroke="#221c18" stroke-width="3"/><path d="M548 167 V215 H615" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a5)"/><text x="576" y="204" text-anchor="middle" font-size="12" fill="#5f564e"><tspan x="576" dy="0">Нет</tspan></text><rect x="615" y="191" width="150" height="48" rx="8" fill="#f6ddd4" stroke="#8d3b2a" stroke-width="1.5"/><text x="690.0" y="212" text-anchor="middle" font-size="14" fill="#221c18"><tspan x="690.0" dy="0">Сообщить</tspan><tspan x="690.0" dy="16">об отказе</tspan></text><path d="M765 215 H797" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a5)"/><circle cx="812" cy="215" r="15" fill="#fbf8f3" stroke="#221c18" stroke-width="3"/><text x="798" y="98" text-anchor="middle" font-size="11" fill="#5f564e"><tspan x="798" dy="0">Передано</tspan></text><text x="800" y="248" text-anchor="middle" font-size="11" fill="#5f564e"><tspan x="800" dy="0">Отказ</tspan></text>
+        </svg>
+        <figcaption>Рис. 5. Учебная схема с намеренной ошибкой в условии первого шлюза. «Иначе» — поток по умолчанию. Верхний сходящийся шлюз объединяет взаимоисключающие пути в закупку. Согласование имеет отдельный таймер напоминания.</figcaption>
+      </figure>
+      <p>Начнём с суммы 80 000 и положительного решения через один час. После регистрации жетон идёт по потоку «иначе». Согласование заканчивается раньше таймера, шлюз решения пропускает жетон по ветке «Да». Сходящийся исключающий шлюз не ждёт верхнего потока. Заявка передаётся в закупку, напоминания нет. Это штатный ход.</p>
+      <p>Теперь пусть сумма осталась прежней, но руководитель отклонил заявку. Шлюз решения выбирает «Нет». Жетон достигает конца после сообщения об отказе. В закупке ничего не появляется. Если же решение приходит через три часа и оно положительное, к основному жетону добавляется жетон ветки напоминания. Два обычных конца поглотят свои жетоны независимо.</p>
+      <table><thead><tr><th>Тест / требование</th><th>Условия</th><th>Ожидаемое поведение</th><th>Поведение по схеме / вердикт</th></tr></thead><tbody>
+        <tr><td>TC-01 / R-2</td><td>80 000; согласие через 1 ч</td><td>Согласование, закупка; без напоминания</td><td>Совпадает / пройден</td></tr>
+        <tr><td>TC-02 / R-2</td><td>80 000; отказ через 1 ч</td><td>Сообщение об отказе; без закупки</td><td>Совпадает / пройден</td></tr>
+        <tr><td>TC-03 / R-3</td><td>80 000; согласие через 3 ч; напоминание отправлено до согласия</td><td>Ветка напоминания открыта через 2 ч, отправлено одно напоминание, после согласия — закупка</td><td>Совпадает / пройден</td></tr>
+        <tr><td>TC-04 / R-1</td><td>50 000; решение руководителя не задано</td><td>Сразу в закупку, без согласования</td><td>Открыта задача согласования / не пройден</td></tr>
+        <tr><td>TC-05 / R-1</td><td>49 999</td><td>Сразу в закупку</td><td>Совпадает / пройден</td></tr>
+        <tr><td>TC-06 / R-1</td><td>50 001</td><td>Открыта задача согласования</td><td>Совпадает / пройден (проверка перехода)</td></tr>
+      </tbody></table>
+      <h3>Обнаруженный дефект</h3>
+      <p>В TC-04 модель противоречит R-1: над верхним потоком написано «Сумма &lt; 50 000», поэтому ровно 50 000 попадает в согласование. Шлюзы соединены корректно, достижимость задач не нарушена. Ошибка смысловая: неверно перенесено правило из требования.</p>
+      <p>Для исправления нужно заменить строгое сравнение на «Сумма ≤ 50 000» и оставить поток по умолчанию для остальных допустимых значений. После исправления повторяют TC-04, TC-05 и TC-06. Проверка соседних значений нужна, чтобы не исправить границу за счёт новой ошибки. Сам рисунок 5 оставлен в исходной, дефектной версии для разбора.</p>
+      <figure>
+        <svg viewBox="0 0 828 140" width="828" role="img" aria-labelledby="fig6t fig6d" font-family="Segoe UI, sans-serif">
+          <title id="fig6t">От дефекта к повторной проверке</title><desc id="fig6d">Требование сравнивают с моделью, исправляют условие и повторяют тест.</desc>
+          <defs><marker id="a6" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#221c18"/></marker></defs>
+          <rect x="10" y="31" width="176" height="48" rx="8" fill="#d7ebdf" stroke="#2a6548" stroke-width="1.5"/><text x="98.0" y="52" text-anchor="middle" font-size="14" fill="#221c18"><tspan x="98.0" dy="0">Требование</tspan><tspan x="98.0" dy="16">R-1</tspan></text><path d="M186 55 H222" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a6)"/><rect x="222" y="31" width="178" height="48" rx="8" fill="#d5e6ef" stroke="#1d5f73" stroke-width="1.5"/><text x="311.0" y="60" text-anchor="middle" font-size="14" fill="#221c18"><tspan x="311.0" dy="0">Тест TC-04</tspan></text><path d="M400 55 H436" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a6)"/><rect x="436" y="31" width="178" height="48" rx="8" fill="#f6ddd4" stroke="#8d3b2a" stroke-width="1.5"/><text x="525.0" y="52" text-anchor="middle" font-size="14" fill="#221c18"><tspan x="525.0" dy="0">Исправление</tspan><tspan x="525.0" dy="16">условия</tspan></text><path d="M614 55 H650" fill="none" stroke="#221c18" stroke-width="1.5"  marker-end="url(#a6)"/><rect x="650" y="31" width="168" height="48" rx="8" fill="#d7ebdf" stroke="#2a6548" stroke-width="1.5"/><text x="734.0" y="52" text-anchor="middle" font-size="14" fill="#221c18"><tspan x="734.0" dy="0">Повторный</tspan><tspan x="734.0" dy="16">прогон</tspan></text><text x="414" y="117" text-anchor="middle" font-size="13" fill="#5f564e"><tspan x="414" dy="0">Изменилось правило перехода — повторно проверяются граница и соседние значения.</tspan></text>
+        </svg>
+        <figcaption>Рис. 6. Исправление дефекта не заменяет проверку. Тот же тест выполняют для новой версии модели, затем проверяют соседние сценарии.</figcaption>
+      </figure>
+    </section>
+    <section id="run">
+      <h2>От проверки модели к исполнению</h2>
+      <p>Сценарный проход по схеме не требует развёрнутого сервера. В нём мы предполагаем, что задача получает нужные данные и завершается так, как задано сценарием. После публикации эти предположения приходится проверять на работающей системе: форма может не записать переменную, интеграция — вернуть ошибку, а у исполнителя может не оказаться прав.</p>
+      <p>В рекомендациях Camunda выделяются проверки программных компонентов, поведения модели процесса и интеграции всей системы (<a href="#s10">[10]</a>). В терминах нашего курса первая относится к реализации отдельных операций, вторая — к движению экземпляра и его данным, третья — к взаимодействию движка, пользователей и внешних приложений.</p>
+      <div class="compare">
+        <article><h3>До исполнения</h3><p>Читаем BPMN, проводим жетоны, сверяем маршруты с требованиями. Можно выявить неверный шлюз или условие без программы и сервера.</p></article>
+        <article><h3>При исполнении</h3><p>Запускаем экземпляр, проверяем задачи, значения переменных, сообщения и итоговое состояние. Нужны настроенная среда и тестовые данные.</p></article>
+      </div>
+      <p>В больших проектах повторяемые проверки автоматизируют. Для теста маршрута внешнюю службу можно заменить контролируемой заглушкой, чтобы заранее задать её ответ. Интеграционный тест, напротив, проверяет связь компонентов в среде, близкой к рабочей. Тестовые случаи остаются прежней точкой отсчёта, но способ получения результата меняется.</p>
+      <p>Ручной проход не доказывает корректность для всех возможных комбинаций, особенно при циклах, нескольких событиях и параллельных ветках. Он не подтверждает производительность, надёжность интеграций и права доступа. Его задача скромнее: найти ошибки ещё в модели, пока их можно исправить на уровне схемы и правил.</p>
+    </section>
+    <section id="check">
+      <h2>Проверка схемы</h2>
+      <p>Перед передачей модели в исполняемую среду полезно пройти короткий список вопросов. Он собирает вместе то, что мы проверяли отдельно в предыдущих подразделах.</p>
+      <ul class="clean">
+        <li>Определены ли старт, ожидаемые исходы и границы процесса?</li>
+        <li>Можно ли провести жетон по каждому предусмотренному маршруту?</li>
+        <li>Согласованы ли условия развилок с требованиями, в том числе на границах?</li>
+        <li>Не ждёт ли сходящийся шлюз ветку, которая не запускается?</li>
+        <li>Известно ли, что происходит при задержке, сообщении или отказе?</li>
+        <li>Нет ли лишних жетонов после предполагаемого завершения экземпляра?</li>
+        <li>Раздельно ли записаны ожидаемый исход, результат по модели и вердикт?</li>
+      </ul>
+      <div class="note">В <a href="../assignments/assignment_08/task.md">лабораторной работе №8</a> этот способ применяется к знакомой модели доставки. Исходная схема — результат <a href="../../03-metodologii-i-notacii/assignments/assignment_06/task.md">лабораторной работы №6</a>. Для проверки достаточно BPMN-диаграммы, требований и таблицы тест-кейсов в Markdown. Устанавливать BPMS и запускать реальные заказы не требуется.</div>
+      <p>Модель заканчивается не последней нарисованной стрелкой. Она становится пригодной для передачи в разработку, когда её ход можно объяснить на конкретных случаях и сопоставить с тем, что обещано в требованиях.</p>
+    </section>
+  </main>
+  <footer class="wrap" id="sources">
+    <p><strong>Источники и материалы для самостоятельного изучения</strong></p>
+    <ol>
+      <li id="s1"><a href="https://link.springer.com/article/10.1007/s10270-024-01171-3">Gamification of business process modeling education: an experimental analysis</a>. Software and Systems Modeling, раздел 2.4 (адаптация классификации качества BPMN).</li>
+      <li id="s2"><a href="https://elma-3-4.elma365.ru/KB/help/RU/Platform/content/Designer_Process_debug_index.html">ELMA BPM. Отладка процесса</a>.</li>
+      <li id="s3"><a href="https://stormbpmn.com/bpmn-course/7">StormBPMN. Урок 7: Проверка BPMN-схем на корректность</a>.</li>
+      <li id="s4"><a href="https://stormbpmn.com/blog/bpmn/glavnyj-sekret-bpmn-tokeny-i-ih-rabota-s-elementami">StormBPMN. Как токены управляют бизнес-процессами</a>.</li>
+      <li id="s5"><a href="https://stormbpmn.com/help/otsenka-kachestva">StormBPMN. Оценка качества</a>.</li>
+      <li id="s6"><a href="https://rags.ru/documents/prod/gost_r_gosudarstvennyj-standart/48/gost_87834.html">ГОСТ Р 56920-2016. Системная и программная инженерия. Тестирование программного обеспечения. Часть 1. Понятия и определения</a> (разбиение эквивалентности).</li>
+      <li id="s7"><a href="https://habr.com/ru/articles/680980/">Два или три тест-кейса для проверки граничных значений?</a> Хабр.</li>
+      <li id="s8"><a href="https://stormbpmn.com/help/simulyatsiya-tokena-v-modeli-protsessa-na-zadachah-s-prikreplennymi-sobytiyami">StormBPMN. Симуляция токена в модели процесса на задачах с прикрепленными событиями</a>.</li>
+      <li id="s9"><a href="https://landing.complexqa.com/ru/wiki/test-management/test-case">ComplexQA Wiki. Тест-кейс</a>.</li>
+      <li id="s10"><a href="https://docs.camunda.io/docs/components/best-practices/development/testing-process-definitions/">Camunda 8 Docs. Testing process definitions</a> (адаптация раздела Testing scopes и идеи примера согласования).</li>
+    </ol>
+    <p>По материалам указанных источников; примеры, таблицы и схемы адаптированы для курса. Ассистент: ChatGPT.</p>
+  </footer>
+</body>
+</html>
