@@ -1,0 +1,349 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" id="Definitions_Training" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_Training" name="Закупка курса для сотрудника" isExecutable="false">
+    <bpmn:startEvent id="Received" name="Заявка поступила руководителю">
+      <bpmn:outgoing>Flow_Received_CheckFunds</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="CheckFunds" name="Проверить остаток бюджета на обучение">
+      <bpmn:documentation>Исполнитель — Руководитель направления.</bpmn:documentation>
+      <bpmn:incoming>Flow_Received_CheckFunds</bpmn:incoming>
+      <bpmn:outgoing>Flow_CheckFunds_Funds</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Funds" name="Достаточно средств?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_CheckFunds_Funds</bpmn:incoming>
+      <bpmn:outgoing>Flow_Funds_NoFunds</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Funds_Fork</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="NoFunds" name="Заявка отклонена (нет средств)">
+      <bpmn:incoming>Flow_Funds_NoFunds</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:parallelGateway id="Fork" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_Funds_Fork</bpmn:incoming>
+      <bpmn:outgoing>Flow_Fork_CheckContract</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Fork_CheckList</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="CheckContract" name="Проверить наличие договора с поставщиком">
+      <bpmn:documentation>Исполнитель — Финансовая служба.</bpmn:documentation>
+      <bpmn:incoming>Flow_Fork_CheckContract</bpmn:incoming>
+      <bpmn:outgoing>Flow_CheckContract_Join</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="CheckList" name="Проверить поставщика по стоп-листу">
+      <bpmn:documentation>Исполнитель — Финансовая служба.</bpmn:documentation>
+      <bpmn:incoming>Flow_Fork_CheckList</bpmn:incoming>
+      <bpmn:outgoing>Flow_CheckList_Join</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Join" gatewayDirection="Converging">
+      <bpmn:incoming>Flow_CheckContract_Join</bpmn:incoming>
+      <bpmn:incoming>Flow_CheckList_Join</bpmn:incoming>
+      <bpmn:outgoing>Flow_Join_Blocked</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:exclusiveGateway id="Blocked" name="Поставщик&#10;в стоп-листе?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_Join_Blocked</bpmn:incoming>
+      <bpmn:outgoing>Flow_Blocked_RefusedSupplier</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Blocked_Contract</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="RefusedSupplier" name="Заявка отклонена (стоп-лист)">
+      <bpmn:incoming>Flow_Blocked_RefusedSupplier</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Contract" name="Договор&#10;заключён?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_Blocked_Contract</bpmn:incoming>
+      <bpmn:outgoing>Flow_Contract_StartContract</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Contract_Ready</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="StartContract" name="Начать заключение договора">
+      <bpmn:documentation>Исполнитель — Финансовая служба.</bpmn:documentation>
+      <bpmn:incoming>Flow_Contract_StartContract</bpmn:incoming>
+      <bpmn:outgoing>Flow_StartContract_Signed</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Signed" name="Договор подписан">
+      <bpmn:documentation>Финансовая служба контролирует подписание. До подписания договора закупка приостановлена.</bpmn:documentation>
+      <bpmn:incoming>Flow_StartContract_Signed</bpmn:incoming>
+      <bpmn:outgoing>Flow_Signed_Ready</bpmn:outgoing>
+      <bpmn:conditionalEventDefinition id="Condition_Signed">
+        <bpmn:condition>Договор с поставщиком подписан</bpmn:condition>
+      </bpmn:conditionalEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Ready" gatewayDirection="Converging">
+      <bpmn:incoming>Flow_Signed_Ready</bpmn:incoming>
+      <bpmn:incoming>Flow_Contract_Ready</bpmn:incoming>
+      <bpmn:outgoing>Flow_Ready_Reserve</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Reserve" name="Зарезервировать средства на закупку курса">
+      <bpmn:documentation>Исполнитель — Финансовая служба.</bpmn:documentation>
+      <bpmn:incoming>Flow_Ready_Reserve</bpmn:incoming>
+      <bpmn:outgoing>Flow_Reserve_CheckLimit</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="CheckLimit" name="Проверить годовой лимит подразделения">
+      <bpmn:documentation>Исполнитель — HR.</bpmn:documentation>
+      <bpmn:incoming>Flow_Reserve_CheckLimit</bpmn:incoming>
+      <bpmn:outgoing>Flow_CheckLimit_OverLimit</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="OverLimit" name="Годовой лимит превышен?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_CheckLimit_OverLimit</bpmn:incoming>
+      <bpmn:outgoing>Flow_OverLimit_Excess</bpmn:outgoing>
+      <bpmn:outgoing>Flow_OverLimit_Send</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Excess" name="Заявка отклонена (превышен лимит)">
+      <bpmn:incoming>Flow_OverLimit_Excess</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Send" name="Направить заказ поставщику">
+      <bpmn:documentation>Исполнитель — HR.</bpmn:documentation>
+      <bpmn:incoming>Flow_OverLimit_Send</bpmn:incoming>
+      <bpmn:outgoing>Flow_Send_Ordered</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Ordered" name="Заказ направлен поставщику">
+      <bpmn:incoming>Flow_Send_Ordered</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Received_CheckFunds" sourceRef="Received" targetRef="CheckFunds"/>
+    <bpmn:sequenceFlow id="Flow_CheckFunds_Funds" sourceRef="CheckFunds" targetRef="Funds"/>
+    <bpmn:sequenceFlow id="Flow_Funds_NoFunds" sourceRef="Funds" targetRef="NoFunds" name="нет"/>
+    <bpmn:sequenceFlow id="Flow_Funds_Fork" sourceRef="Funds" targetRef="Fork" name="да"/>
+    <bpmn:sequenceFlow id="Flow_Fork_CheckContract" sourceRef="Fork" targetRef="CheckContract"/>
+    <bpmn:sequenceFlow id="Flow_Fork_CheckList" sourceRef="Fork" targetRef="CheckList"/>
+    <bpmn:sequenceFlow id="Flow_CheckContract_Join" sourceRef="CheckContract" targetRef="Join"/>
+    <bpmn:sequenceFlow id="Flow_CheckList_Join" sourceRef="CheckList" targetRef="Join"/>
+    <bpmn:sequenceFlow id="Flow_Join_Blocked" sourceRef="Join" targetRef="Blocked"/>
+    <bpmn:sequenceFlow id="Flow_Blocked_RefusedSupplier" sourceRef="Blocked" targetRef="RefusedSupplier" name="да"/>
+    <bpmn:sequenceFlow id="Flow_Blocked_Contract" sourceRef="Blocked" targetRef="Contract" name="нет"/>
+    <bpmn:sequenceFlow id="Flow_Contract_StartContract" sourceRef="Contract" targetRef="StartContract" name="нет"/>
+    <bpmn:sequenceFlow id="Flow_StartContract_Signed" sourceRef="StartContract" targetRef="Signed"/>
+    <bpmn:sequenceFlow id="Flow_Signed_Ready" sourceRef="Signed" targetRef="Ready"/>
+    <bpmn:sequenceFlow id="Flow_Contract_Ready" sourceRef="Contract" targetRef="Ready" name="да"/>
+    <bpmn:sequenceFlow id="Flow_Ready_Reserve" sourceRef="Ready" targetRef="Reserve"/>
+    <bpmn:sequenceFlow id="Flow_Reserve_CheckLimit" sourceRef="Reserve" targetRef="CheckLimit"/>
+    <bpmn:sequenceFlow id="Flow_CheckLimit_OverLimit" sourceRef="CheckLimit" targetRef="OverLimit"/>
+    <bpmn:sequenceFlow id="Flow_OverLimit_Excess" sourceRef="OverLimit" targetRef="Excess" name="да"/>
+    <bpmn:sequenceFlow id="Flow_OverLimit_Send" sourceRef="OverLimit" targetRef="Send" name="нет"/>
+    <bpmn:sequenceFlow id="Flow_Send_Ordered" sourceRef="Send" targetRef="Ordered"/>
+    <bpmn:textAnnotation id="Legend_Lead">
+      <bpmn:text>■  Руководитель направления</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Legend_Finance">
+      <bpmn:text>■  Финансовая служба</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Legend_HR">
+      <bpmn:text>■  HR</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Title">
+      <bpmn:text>Закупка курса для сотрудника</bpmn:text>
+    </bpmn:textAnnotation>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Training">
+    <bpmndi:BPMNPlane id="Plane_Training" bpmnElement="Process_Training">
+      <bpmndi:BPMNShape id="Received_di" bpmnElement="Received">
+        <dc:Bounds x="67" y="172" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="27" y="230" width="116" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CheckFunds_di" bpmnElement="CheckFunds" bioc:fill="#D6E8FF" bioc:stroke="#2255A1" color:background-color="#D6E8FF" color:border-color="#2255A1">
+        <dc:Bounds x="144" y="152" width="158" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Funds_di" bpmnElement="Funds" isMarkerVisible="true">
+        <dc:Bounds x="340" y="165" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="305" y="126" width="120" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NoFunds_di" bpmnElement="NoFunds">
+        <dc:Bounds x="347" y="320" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="302" y="366" width="126" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fork_di" bpmnElement="Fork">
+        <dc:Bounds x="453" y="165" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CheckContract_di" bpmnElement="CheckContract" bioc:fill="#C3F1E4" bioc:stroke="#096356" color:background-color="#C3F1E4" color:border-color="#096356">
+        <dc:Bounds x="549" y="74" width="170" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CheckList_di" bpmnElement="CheckList" bioc:fill="#C3F1E4" bioc:stroke="#096356" color:background-color="#C3F1E4" color:border-color="#096356">
+        <dc:Bounds x="549" y="230" width="170" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_di" bpmnElement="Join">
+        <dc:Bounds x="765" y="165" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Blocked_di" bpmnElement="Blocked" isMarkerVisible="true">
+        <dc:Bounds x="878" y="165" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="843" y="126" width="120" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RefusedSupplier_di" bpmnElement="RefusedSupplier">
+        <dc:Bounds x="885" y="320" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="840" y="366" width="126" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Contract_di" bpmnElement="Contract" isMarkerVisible="true">
+        <dc:Bounds x="1019" y="165" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="984" y="126" width="120" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartContract_di" bpmnElement="StartContract" bioc:fill="#C3F1E4" bioc:stroke="#096356" color:background-color="#C3F1E4" color:border-color="#096356">
+        <dc:Bounds x="1131" y="152" width="158" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Signed_di" bpmnElement="Signed">
+        <dc:Bounds x="1192" y="476" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1139" y="522" width="142" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ready_di" bpmnElement="Ready" isMarkerVisible="true">
+        <dc:Bounds x="1019" y="469" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reserve_di" bpmnElement="Reserve" bioc:fill="#C3F1E4" bioc:stroke="#096356" color:background-color="#C3F1E4" color:border-color="#096356">
+        <dc:Bounds x="809" y="456" width="158" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CheckLimit_di" bpmnElement="CheckLimit" bioc:fill="#FFE1B2" bioc:stroke="#914208" color:background-color="#FFE1B2" color:border-color="#914208">
+        <dc:Bounds x="606" y="456" width="158" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="OverLimit_di" bpmnElement="OverLimit" isMarkerVisible="true">
+        <dc:Bounds x="499" y="469" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="464" y="533" width="120" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Excess_di" bpmnElement="Excess">
+        <dc:Bounds x="506" y="348" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="554" y="350" width="134" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Send_di" bpmnElement="Send" bioc:fill="#FFE1B2" bioc:stroke="#914208" color:background-color="#FFE1B2" color:border-color="#914208">
+        <dc:Bounds x="260" y="456" width="158" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ordered_di" bpmnElement="Ordered">
+        <dc:Bounds x="104" y="476" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="59" y="522" width="126" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Received_CheckFunds_di" bpmnElement="Flow_Received_CheckFunds">
+        <di:waypoint x="103" y="190"/>
+        <di:waypoint x="144" y="190"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CheckFunds_Funds_di" bpmnElement="Flow_CheckFunds_Funds">
+        <di:waypoint x="302" y="190"/>
+        <di:waypoint x="340" y="190"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Funds_NoFunds_di" bpmnElement="Flow_Funds_NoFunds">
+        <di:waypoint x="365" y="215"/>
+        <di:waypoint x="365" y="320"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="373" y="249" width="24" height="15"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Funds_Fork_di" bpmnElement="Flow_Funds_Fork">
+        <di:waypoint x="390" y="190"/>
+        <di:waypoint x="453" y="190"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="409" y="166" width="24" height="15"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Fork_CheckContract_di" bpmnElement="Flow_Fork_CheckContract">
+        <di:waypoint x="478" y="165"/>
+        <di:waypoint x="478" y="112"/>
+        <di:waypoint x="549" y="112"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Fork_CheckList_di" bpmnElement="Flow_Fork_CheckList">
+        <di:waypoint x="478" y="215"/>
+        <di:waypoint x="478" y="268"/>
+        <di:waypoint x="549" y="268"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CheckContract_Join_di" bpmnElement="Flow_CheckContract_Join">
+        <di:waypoint x="719" y="112"/>
+        <di:waypoint x="790" y="112"/>
+        <di:waypoint x="790" y="165"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CheckList_Join_di" bpmnElement="Flow_CheckList_Join">
+        <di:waypoint x="719" y="268"/>
+        <di:waypoint x="790" y="268"/>
+        <di:waypoint x="790" y="215"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Join_Blocked_di" bpmnElement="Flow_Join_Blocked">
+        <di:waypoint x="815" y="190"/>
+        <di:waypoint x="878" y="190"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Blocked_RefusedSupplier_di" bpmnElement="Flow_Blocked_RefusedSupplier">
+        <di:waypoint x="903" y="215"/>
+        <di:waypoint x="903" y="320"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="910" y="249" width="24" height="15"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Blocked_Contract_di" bpmnElement="Flow_Blocked_Contract">
+        <di:waypoint x="928" y="190"/>
+        <di:waypoint x="1019" y="190"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="961" y="166" width="24" height="15"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Contract_StartContract_di" bpmnElement="Flow_Contract_StartContract">
+        <di:waypoint x="1069" y="190"/>
+        <di:waypoint x="1131" y="190"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1088" y="166" width="24" height="15"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_StartContract_Signed_di" bpmnElement="Flow_StartContract_Signed">
+        <di:waypoint x="1210" y="228"/>
+        <di:waypoint x="1210" y="476"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Signed_Ready_di" bpmnElement="Flow_Signed_Ready">
+        <di:waypoint x="1192" y="494"/>
+        <di:waypoint x="1069" y="494"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Contract_Ready_di" bpmnElement="Flow_Contract_Ready">
+        <di:waypoint x="1044" y="215"/>
+        <di:waypoint x="1044" y="469"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1051" y="249" width="24" height="15"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Ready_Reserve_di" bpmnElement="Flow_Ready_Reserve">
+        <di:waypoint x="1019" y="494"/>
+        <di:waypoint x="967" y="494"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Reserve_CheckLimit_di" bpmnElement="Flow_Reserve_CheckLimit">
+        <di:waypoint x="809" y="494"/>
+        <di:waypoint x="764" y="494"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CheckLimit_OverLimit_di" bpmnElement="Flow_CheckLimit_OverLimit">
+        <di:waypoint x="606" y="494"/>
+        <di:waypoint x="549" y="494"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OverLimit_Excess_di" bpmnElement="Flow_OverLimit_Excess">
+        <di:waypoint x="524" y="469"/>
+        <di:waypoint x="524" y="384"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="530" y="419" width="24" height="15"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OverLimit_Send_di" bpmnElement="Flow_OverLimit_Send">
+        <di:waypoint x="499" y="494"/>
+        <di:waypoint x="418" y="494"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="446" y="470" width="24" height="15"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Send_Ordered_di" bpmnElement="Flow_Send_Ordered">
+        <di:waypoint x="260" y="494"/>
+        <di:waypoint x="140" y="494"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Legend_Lead_di" bpmnElement="Legend_Lead" bioc:fill="#D6E8FF" bioc:stroke="#2255A1" color:background-color="#D6E8FF" color:border-color="#2255A1">
+        <dc:Bounds x="690" y="10" width="240" height="32"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Legend_Finance_di" bpmnElement="Legend_Finance" bioc:fill="#C3F1E4" bioc:stroke="#096356" color:background-color="#C3F1E4" color:border-color="#096356">
+        <dc:Bounds x="960" y="10" width="190" height="32"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Legend_HR_di" bpmnElement="Legend_HR" bioc:fill="#FFE1B2" bioc:stroke="#914208" color:background-color="#FFE1B2" color:border-color="#914208">
+        <dc:Bounds x="1198" y="10" width="84" height="32"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Title_di" bpmnElement="Title">
+        <dc:Bounds x="32" y="10" width="290" height="32"/>
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
