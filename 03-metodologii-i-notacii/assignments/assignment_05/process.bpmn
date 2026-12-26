@@ -40,19 +40,31 @@
     <bpmn:exclusiveGateway id="Gw_hour" name="Кухня принимает в этот час?" gatewayDirection="Diverging">
       <bpmn:incoming>Flow_accept_gw</bpmn:incoming>
       <bpmn:outgoing>Flow_gw_split</bpmn:outgoing>
+      <bpmn:outgoing>Flow_gw_no</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:endEvent id="End_refuse" name="Отказ: кухня не принимает" />
+    <bpmn:endEvent id="End_refuse" name="Отказ: кухня не принимает">
+      <bpmn:incoming>Flow_gw_no</bpmn:incoming>
+    </bpmn:endEvent>
     <bpmn:parallelGateway id="Gw_split" gatewayDirection="Diverging">
       <bpmn:incoming>Flow_gw_split</bpmn:incoming>
+      <bpmn:outgoing>Flow_split_cook</bpmn:outgoing>
+      <bpmn:outgoing>Flow_split_assign</bpmn:outgoing>
     </bpmn:parallelGateway>
-    <bpmn:userTask id="Task_cook" name="Готовить бургер" />
+    <bpmn:userTask id="Task_cook" name="Готовить бургер">
+      <bpmn:incoming>Flow_split_cook</bpmn:incoming>
+      <bpmn:outgoing>Flow_cook_join</bpmn:outgoing>
+    </bpmn:userTask>
     <bpmn:userTask id="Task_assign" name="Назначить курьера">
+      <bpmn:incoming>Flow_split_assign</bpmn:incoming>
       <bpmn:outgoing>Flow_assign_join</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:parallelGateway id="Gw_join" gatewayDirection="Converging">
+      <bpmn:incoming>Flow_cook_join</bpmn:incoming>
       <bpmn:incoming>Flow_assign_join</bpmn:incoming>
+      <bpmn:outgoing>Flow_join_handoff</bpmn:outgoing>
     </bpmn:parallelGateway>
     <bpmn:userTask id="Task_handoff" name="Передать заказ курьеру">
+      <bpmn:incoming>Flow_join_handoff</bpmn:incoming>
       <bpmn:outgoing>Flow_handoff_deliver</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:userTask id="Task_deliver" name="Вручить заказ">
@@ -69,6 +81,11 @@
     <bpmn:sequenceFlow id="Flow_assign_join" sourceRef="Task_assign" targetRef="Gw_join" />
     <bpmn:sequenceFlow id="Flow_handoff_deliver" sourceRef="Task_handoff" targetRef="Task_deliver" />
     <bpmn:sequenceFlow id="Flow_deliver_end" sourceRef="Task_deliver" targetRef="End_done" />
+    <bpmn:sequenceFlow id="Flow_gw_no" name="нет" sourceRef="Gw_hour" targetRef="End_refuse" />
+    <bpmn:sequenceFlow id="Flow_split_cook" sourceRef="Gw_split" targetRef="Task_cook" />
+    <bpmn:sequenceFlow id="Flow_split_assign" sourceRef="Gw_split" targetRef="Task_assign" />
+    <bpmn:sequenceFlow id="Flow_cook_join" sourceRef="Task_cook" targetRef="Gw_join" />
+    <bpmn:sequenceFlow id="Flow_join_handoff" sourceRef="Gw_join" targetRef="Task_handoff" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="Diagram_as_is">
     <bpmndi:BPMNPlane id="Plane_as_is" bpmnElement="Collaboration_as_is">
@@ -170,6 +187,30 @@
       <bpmndi:BPMNEdge id="Flow_deliver_end_di" bpmnElement="Flow_deliver_end">
         <di:waypoint x="1770" y="675" />
         <di:waypoint x="1820" y="675" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_gw_no_di" bpmnElement="Flow_gw_no">
+        <di:waypoint x="785" y="335" />
+        <di:waypoint x="785" y="368" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="791" y="344" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_split_cook_di" bpmnElement="Flow_split_cook">
+        <di:waypoint x="930" y="310" />
+        <di:waypoint x="1000" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_split_assign_di" bpmnElement="Flow_split_assign">
+        <di:waypoint x="905" y="335" />
+        <di:waypoint x="905" y="520" />
+        <di:waypoint x="1000" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_cook_join_di" bpmnElement="Flow_cook_join">
+        <di:waypoint x="1160" y="310" />
+        <di:waypoint x="1240" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_join_handoff_di" bpmnElement="Flow_join_handoff">
+        <di:waypoint x="1290" y="310" />
+        <di:waypoint x="1360" y="310" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
