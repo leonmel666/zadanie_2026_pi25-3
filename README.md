@@ -1,67 +1,28 @@
 # Разработка моделей бизнес-процессов
 
-Электронный учебный курс по дисциплине «Разработка моделей бизнес-процессов»
-для студентов направления 09.03.03 «Прикладная информатика».
+**ПИ25-3** · Лабораторные работы за первый семестр
 
-Материалы курса лежат в этом репозитории. Вы клонируете его себе, изучаете лекции и выполняете задания, изменяя файлы. История коммитов показывает ход вашей работы.
+В работах №1–6 рассматривается доставка бургеров от выбора блюда до вручения заказа. №7 посвящена закупке курса для сотрудника. В №8 проверяются пять сценариев доставки, включая задержку назначения курьера.
 
-## Подготовка
+[Задачи](https://github.com/leonmel666/zadanie_2026_pi25-3/issues) · [Проекты](https://github.com/leonmel666/zadanie_2026_pi25-3/projects) · [Pull Requests](https://github.com/leonmel666/zadanie_2026_pi25-3/pulls)
 
-1. Зарегистрируйтесь на Git-хостинге курса и сделайте личную копию репозитория (fork).
-2. Склонируйте свою копию:
-  ```bash
-   git clone <URL-вашей-копии>
-   cd BPM_development
-  ```
-3. Установите Git, редактор кода, просмотр PlantUML и редактор BPMN.
+Ветка `main` содержит исходные материалы курса. Ссылки в таблице ведут к решениям в отдельных ветках.
 
-Перед выполнением каждого нового задания подтягивайте обновления исходного репозитория курса: преподаватель мог добавить лекции или задания.
+| № | Тема | Материалы |
+| --- | --- | --- |
+| 01 | Требования к работе курьера | [Бизнес-требования](https://github.com/leonmel666/zadanie_2026_pi25-3/blob/assignment_01/01-biznes-process/assignments/assignment_01/requirements.md) |
+| 02 | Канбан-доска | [Карточки и статусы](https://github.com/leonmel666/zadanie_2026_pi25-3/blob/assignment_02/01-biznes-process/assignments/assignment_02/kanban.md) |
+| 03 | Путь клиента | [Карта пути Анны](https://github.com/leonmel666/zadanie_2026_pi25-3/blob/assignment_03/02-inzhiniring-i-reinzhiniring/assignments/assignment_03/cjm.md) · [Эмоции](https://github.com/leonmel666/zadanie_2026_pi25-3/blob/assignment_03/02-inzhiniring-i-reinzhiniring/assignments/assignment_03/emotion_curve.svg) |
+| 04 | Варианты использования | [Акторы и статусы](https://github.com/leonmel666/zadanie_2026_pi25-3/blob/assignment_04/02-inzhiniring-i-reinzhiniring/assignments/assignment_04/use_case.md) · [PlantUML](https://github.com/leonmel666/zadanie_2026_pi25-3/blob/assignment_04/02-inzhiniring-i-reinzhiniring/assignments/assignment_04/use_case.puml) |
+| 05 | Как исполняется заказ · AS-IS | [Контекст IDEF0](https://github.com/leonmel666/zadanie_2026_pi25-3/blob/assignment_05/03-metodologii-i-notacii/assignments/assignment_05/context.md) · [BPMN](https://github.com/leonmel666/zadanie_2026_pi25-3/blob/assignment_05/03-metodologii-i-notacii/assignments/assignment_05/process.bpmn) |
+| 06 | Целевой процесс · TO-BE | [BPMN](https://github.com/leonmel666/zadanie_2026_pi25-3/blob/assignment_06/03-metodologii-i-notacii/assignments/assignment_06/process.bpmn) |
+| 07 | Закупка курса для сотрудника | [Описание](https://github.com/leonmel666/zadanie_2026_pi25-3/blob/assignment_07/04-ispolnyaemye-processy/assignments/assignment_07/task.md#решение-закупка-курса-для-сотрудника) · [Схема](https://github.com/leonmel666/zadanie_2026_pi25-3/blob/assignment_07/04-ispolnyaemye-processy/assignments/assignment_07/process.png) · [BPMN](https://github.com/leonmel666/zadanie_2026_pi25-3/blob/assignment_07/04-ispolnyaemye-processy/assignments/assignment_07/process.bpmn) |
+| 08 | Проверка целевого процесса | [Тест-кейсы и вывод](https://github.com/leonmel666/zadanie_2026_pi25-3/blob/assignment_08/04-ispolnyaemye-processy/assignments/assignment_08/test_cases.md) |
 
-## Где что лежит
+## Как читать модели
 
-Курс разбит на четыре раздела. В каждом разделе есть папка `lectures/` с лекциями, папка `assignments/` с лабораторными работами и файл `README.md`, в котором указано название раздела и его описание в соответствии с РПД. Папка `assignments/` содержит вложенные папки по числу лабораторных заданий. В каждой папке с заданием есть файл `task.md`, где подробно описан ход выполнения лабораторной.
+Файлы `.bpmn` открываются в редакторе BPMN 2.0. Для `.puml` нужен PlantUML. В модели TO-BE таймер срабатывает только при длительной готовке. В TC-05 показано, что происходит, когда готовка заканчивается вовремя, а назначение курьера затягивается.
 
+В задании №2 сохранено исходное условие курса. Для этой версии проекта ведение задач адаптировано под GitHub Issues и GitHub Projects.
 
-| Каталог                           | Раздел                                                                            |
-| --------------------------------- | --------------------------------------------------------------------------------- |
-| `01-biznes-process/`              | Бизнес-процесс как объект исследования и инструментальная среда                   |
-| `02-inzhiniring-i-reinzhiniring/` | Инжиниринг и реинжиниринг бизнес-процессов                                        |
-| `03-metodologii-i-notacii/`       | Методологии и нотации моделирования бизнес-процессов                              |
-| `04-ispolnyaemye-processy/`       | Исполняемые процессы и автоматизация в Low-code BPMS                              |
-
-
-Состав файлов зависит от работы. Если задание включает описание и модели, это такие файлы:
-
-
-| Файл                | Что в нём правите           |
-| ------------------- | --------------------------- |
-| `description.md`    | текстовое описание процесса |
-| `model.puml`        | диаграмму PlantUML          |
-| `model.json`        | структурированное описание  |
-| `process.bpmn`      | модель BPMN в XML           |
-| `process.idef0.xml` | модель IDEF0 в XML          |
-
-
-
-
-## Выполнение задания
-
-1. Прочитайте лекцию, перейдите в раздел с заданиями и прочитайте `task.md`.
-2. Создайте ветку задания от актуальной основной ветки:
-  ```bash
-   git checkout -b assignment_01
-  ```
-3. Измените файлы в соответствии с заданием. Имена и каталоги сохраняйте.
-4. Проверьте согласованность: описание, PlantUML, JSON, BPMN и IDEF0 фиксируют один процесс, одни роли и одни данные.
-5. Сделайте коммит на русском языке по смыслу изменения. Начиная с лабораторной №2 в сообщение входит номер задачи выполненной лабораторной, как задано в её `task.md`:
-  ```bash
-   git add 01-biznes-process/assignments/assignment_01
-   git commit -m "Задание 01: дополнить бизнес-требования работой курьера"
-  ```
-6. Отправьте ветку в свою копию репозитория в формате запроса на слияние (merge request), укажите преподавателя как рецензента (reviewer) и отправьте ссылку на запрос в соответствующем разделе электронного курса на campus.fa.ru.
-
-Один коммит — одно задание. В коммит входит только папка этого задания.
-
-## Что считается решением
-
-Решение — это изменённые исходные файлы в вашей ветке. Отдельный архив, скриншоты и новый набор файлов с другими именами решением не являются. Файл модели должен оставаться пригодным для открытия в редакторе соответствующего формата.
+[Исходный README курса](COURSE.md)
