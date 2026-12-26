@@ -24,15 +24,18 @@ rectangle "Доставка бургеров" {
 
 Guest --> UC1
 Guest --> UC3
+Guest --> UC4
+UC2 .up.> UC1 : <<extend>>
 UC3 --> Pay
 UC3 ..> UC10 : <<include>>
 
 Courier --> UC5
+Courier --> UC6
 Courier --> UC7
 UC6 ..> UC10 : <<include>>
+UC7 ..> UC10 : <<include>>
 
 Admin --> UC8
-
-' Не хватает пяти связей. Новых акторов и вариантов не добавляйте.
+Admin --> UC9
 
 @enduml
