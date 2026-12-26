@@ -5,6 +5,8 @@
   <bpmn:collaboration id="Collaboration_to_be" name="Исполнить заказ">
     <bpmn:participant id="Participant_shop" name="Доставка бургеров" processRef="Process_to_be" />
     <bpmn:participant id="Participant_pay" name="Платёжный сервис" />
+    <bpmn:messageFlow id="MessageFlow_pay" sourceRef="Task_pay" targetRef="Participant_pay" messageRef="Msg_pay" />
+    <bpmn:messageFlow id="MessageFlow_paid" sourceRef="Participant_pay" targetRef="Catch_paid" messageRef="Msg_paid" />
   </bpmn:collaboration>
   <bpmn:process id="Process_to_be" name="Исполнить заказ" isExecutable="false">
     <bpmn:laneSet id="LaneSet_to_be">
@@ -39,6 +41,9 @@
     <bpmn:userTask id="Task_pay" name="Оплатить заказ">
       <bpmn:incoming>Flow_start_pay</bpmn:incoming>
       <bpmn:outgoing>Flow_pay_catch</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="Write_order">
+        <bpmn:targetRef>Data_order</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
     </bpmn:userTask>
     <bpmn:intermediateCatchEvent id="Catch_paid" name="Оплата подтверждена">
       <bpmn:incoming>Flow_pay_catch</bpmn:incoming>
@@ -67,6 +72,7 @@
       <bpmn:outgoing>Flow_cook_join</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:boundaryEvent id="Timer_cook" name="15 минут" attachedToRef="Task_cook" cancelActivity="false">
+      <bpmn:outgoing>Flow_timer_notify</bpmn:outgoing>
       <bpmn:timerEventDefinition id="TimerDef_cook">
         <bpmn:timeDuration>PT15M</bpmn:timeDuration>
       </bpmn:timerEventDefinition>
@@ -85,6 +91,7 @@
       <bpmn:outgoing>Flow_handoff_deliver</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:userTask id="Task_notify" name="Уведомить администратора смены">
+      <bpmn:incoming>Flow_timer_notify</bpmn:incoming>
       <bpmn:outgoing>Flow_notify_end</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:endEvent id="End_delay" name="Администратор уведомлён">
@@ -93,6 +100,9 @@
     <bpmn:userTask id="Task_deliver" name="Вручить заказ">
       <bpmn:incoming>Flow_handoff_deliver</bpmn:incoming>
       <bpmn:outgoing>Flow_deliver_end</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="Write_status">
+        <bpmn:targetRef>Data_status</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
     </bpmn:userTask>
     <bpmn:endEvent id="End_done" name="Заказ вручён">
       <bpmn:incoming>Flow_deliver_end</bpmn:incoming>
@@ -115,11 +125,12 @@
     <bpmn:sequenceFlow id="Flow_handoff_deliver" sourceRef="Task_handoff" targetRef="Task_deliver" />
     <bpmn:sequenceFlow id="Flow_deliver_end" sourceRef="Task_deliver" targetRef="End_done" />
     <bpmn:sequenceFlow id="Flow_notify_end" sourceRef="Task_notify" targetRef="End_delay" />
+    <bpmn:sequenceFlow id="Flow_timer_notify" sourceRef="Timer_cook" targetRef="Task_notify" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="Diagram_to_be">
     <bpmndi:BPMNPlane id="Plane_to_be" bpmnElement="Collaboration_to_be">
       <bpmndi:BPMNShape id="Participant_pay_di" bpmnElement="Participant_pay" isHorizontal="true">
-        <dc:Bounds x="400" y="30" width="280" height="60" />
+        <dc:Bounds x="330" y="-70" width="280" height="60" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Participant_shop_di" bpmnElement="Participant_shop" isHorizontal="true">
         <dc:Bounds x="160" y="130" width="2000" height="820" />
@@ -146,9 +157,9 @@
         <dc:Bounds x="330" y="160" width="150" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Data_order_di" bpmnElement="Data_order">
-        <dc:Bounds x="387" y="255" width="36" height="50" />
+        <dc:Bounds x="387" y="271" width="36" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="370" y="312" width="70" height="14" />
+          <dc:Bounds x="414" y="289" width="70" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Catch_paid_di" bpmnElement="Catch_paid">
@@ -181,7 +192,7 @@
       <bpmndi:BPMNShape id="Timer_cook_di" bpmnElement="Timer_cook">
         <dc:Bounds x="1162" y="442" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1152" y="482" width="56" height="14" />
+          <dc:Bounds x="1188" y="484" width="56" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gw_join_di" bpmnElement="Gw_join">
@@ -285,6 +296,26 @@
       <bpmndi:BPMNEdge id="Flow_notify_end_di" bpmnElement="Flow_notify_end">
         <di:waypoint x="1320" y="645" />
         <di:waypoint x="1360" y="645" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_pay_di" bpmnElement="MessageFlow_pay">
+        <di:waypoint x="405" y="160" />
+        <di:waypoint x="405" y="-10" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_paid_di" bpmnElement="MessageFlow_paid">
+        <di:waypoint x="548" y="-10" />
+        <di:waypoint x="548" y="182" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_timer_notify_di" bpmnElement="Flow_timer_notify">
+        <di:waypoint x="1180" y="478" />
+        <di:waypoint x="1180" y="610" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Write_order_di" bpmnElement="Write_order">
+        <di:waypoint x="405" y="240" />
+        <di:waypoint x="405" y="271" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Write_status_di" bpmnElement="Write_status">
+        <di:waypoint x="1880" y="884" />
+        <di:waypoint x="1836" y="884" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
